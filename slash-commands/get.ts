@@ -21,7 +21,7 @@ export default () => Module.discord.slashCommands.make("guest-channels-get", c =
 		await Module.data.save();
 
 		const channels = Array.from(state.channels.values<ChannelStateAvailable>());
-		args.channels = channels.length > 0 ? channels.map(s => Module.discord.getChannelNameAndID(s.channel)).join(", ") : undefined;
+		args["channel" + (channels.length > 1 ? "s" : "")] = channels.length > 0 ? channels.map(s => Module.discord.getChannelNameAndID(s.channel)).join(", ") : undefined;
 		await interaction.editReply({embeds: [new EmbedBuilder()
 			.setTitle(`:notepad_spiral: Все гостевые голосовые каналы`)
 			.setDescription(channels.length > 0 ? channels.map((s, i) => `${i + 1}. <#${s.channel.id}>: ${s.channel.members.size}${s.channel.userLimit === 0 ? "" : ` из ${s.channel.userLimit}`} участников`).join("\n") : "*пусто*")
