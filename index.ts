@@ -13,8 +13,9 @@ import {
 	type Guild,
 } from "discord.js";
 
+export const DISCORD_MODULE_NAME = "discord" as const;
+
 export class Module implements Core.IModule {
-	readonly initializeBefore = ["discord"];
 	readonly name = "discord-guest-voice-channel" as const;
 	readonly data: Data;
 	readonly log: Core.ModuleLogFunctions;
@@ -32,26 +33,30 @@ export class Module implements Core.IModule {
 		return Object.keys(o) as Key[];
 	}
 
-	async initialize() {
+	constructor() {
 		//throw new Error("nope.");
+		Core.default.modules.setReadonlyFields(this, {core: Core.default});
+		this.core.modules.onInitialize<DiscordModule>(this, DISCORD_MODULE_NAME, "before", module => this.beforeDiscordInitialize(module));
+	}
 
-		const discord = Core.default.modules.getInstance<DiscordModule>("discord");
-		if (discord == null) return;
-
-		Core.default.modules.setReadonlyFields(this, {
+	protected beforeDiscordInitialize(discord: DiscordModule) {
+		this.core.modules.setReadonlyFields(this, {
 			data: new Data(this),
-			core: Core.default,
-			log: Core.default.log.makeFunctions(this.name),
+			log: this.core.log.makeFunctions(this.name),
 			discord,
 			guilds: new GuildStateManager(),
 		});
 		this.data.initialize();
 
 		this.discord
-			.addPermissions(PermissionFlagsBits.ManageChannels, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.ViewChannel)
-			.addIntents(GatewayIntentBits.Guilds, GatewayIntentBits.GuildVoiceStates)
-			.addPartials(Partials.Channel)
-			.once("afterClientCreation", () => this.afterDiscordClientCreation());
+			.on("clientCreation", d => d
+				.addPermissions(PermissionFlagsBits.ManageChannels, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.ViewChannel)
+				.addIntents(GatewayIntentBits.Guilds, GatewayIntentBits.GuildVoiceStates)
+				.addPartials(Partials.Channel)
+			)
+			.on("afterClientCreation", () => this.afterDiscordClientCreation());
+
+		this.core.modules.instances.add(this);
 	}
 
 	protected afterDiscordClientCreation() {
