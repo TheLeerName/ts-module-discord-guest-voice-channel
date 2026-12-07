@@ -106,7 +106,7 @@ export class ChannelState {
 	}
 	/** **NOTE:** this method may set {@link Module.data.needsSave} to `true` */
 	async setChannelFromFetch() {
-		this.channel = (await Module.discord.fetchChannelWithNotFoundHandling(this.manager.state.guild!, this.channelID) ?? undefined) as typeof this.channel;
+		this.channel = (await Module.discord.fetchGuildChannel(this.manager.state.guild!, this.channelID) ?? undefined) as typeof this.channel;
 		if (this.channel != null)
 			await this.updateLocks();
 		else
