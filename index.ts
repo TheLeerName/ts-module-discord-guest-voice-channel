@@ -17,6 +17,7 @@ export const DISCORD_MODULE_NAME = "discord" as const;
 
 export class Module implements Core.IModule {
 	readonly name = "discord-guest-voice-channel" as const;
+	readonly doNotAutoAdd = true;
 	readonly data: Data;
 	readonly log: Core.ModuleLogFunctions;
 	readonly core: Core.Core;
