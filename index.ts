@@ -68,9 +68,6 @@ export class Module implements Core.IModule {
 }
 
 export class Data extends Core.BaseData {
-	/** If this `true`, next call of {@link save()} will save data */
-	needsSave = false;
-
 	protected module: Module;
 
 	initialize() {
@@ -84,13 +81,6 @@ export class Data extends Core.BaseData {
 
 		this.save();
 		return this;
-	}
-
-	async save(force?: boolean) {
-		if (force || this.needsSave) {
-			await super.save();
-			this.needsSave = false;
-		}
 	}
 }
 

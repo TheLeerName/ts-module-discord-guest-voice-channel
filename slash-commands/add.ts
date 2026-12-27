@@ -21,7 +21,7 @@ export default () => Module.discord.slashCommands.make("guest-channels-add", c =
 
 		const state = Module.guilds.createAndGet(interaction.guild);
 		await state.channels.add(channel);
-		await Module.data.save();
+		Module.data.save();
 		await interaction.editReply({embeds: [new EmbedBuilder()
 			.setTitle(`:white_check_mark: Успешно!`)
 			.setColor("#77b255")

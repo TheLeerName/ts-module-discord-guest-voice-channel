@@ -18,7 +18,7 @@ export default () => Module.discord.slashCommands.make("guest-channels-get", c =
 	};
 	try {
 		const state = Module.guilds.createAndGet(interaction.guild);
-		await Module.data.save();
+		Module.data.save();
 
 		const channels = Array.from(state.channels.values<ChannelStateAvailable>());
 		args["channel" + (channels.length > 1 ? "s" : "")] = channels.length > 0 ? channels.map(s => Module.discord.getChannelNameAndID(s.channel)).join(", ") : undefined;
