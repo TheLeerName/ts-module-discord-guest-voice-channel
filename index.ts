@@ -17,7 +17,7 @@ export const DISCORD_MODULE_NAME = "discord" as const;
 
 export class Module implements Core.IModule {
 	readonly name = "discord-guest-voice-channel" as const;
-	readonly doNotAutoAdd = true;
+	readonly dependencies = [{name: DISCORD_MODULE_NAME}] as const;
 	readonly data: Data;
 	readonly log: Core.ModuleLogFunctions;
 	readonly core: Core.Core;
@@ -68,7 +68,7 @@ export class Module implements Core.IModule {
 }
 
 export class Data extends Core.BaseData {
-	protected module: Module;
+	declare protected module: Module;
 
 	initialize() {
 		const json = this.getSavedFields();
